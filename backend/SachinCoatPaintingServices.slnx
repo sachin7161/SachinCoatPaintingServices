@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SachinCoat.API/SachinCoat.API.csproj" Id="e0f784c4-fffc-4e93-94fb-b3acdf03b758" />
+    <Project Path="src/SachinCoat.Application/SachinCoat.Application.csproj" Id="d0aba1f9-7eba-4be6-93bd-51c38b531af3" />
+    <Project Path="src/SachinCoat.Domain/SachinCoat.Domain.csproj" Id="d6fb7dae-1857-4cd7-b177-2b4edc87e85e" />
+    <Project Path="src/SachinCoat.Infrastructure/SachinCoat.Infrastructure.csproj" Id="b85d86b6-c0c9-481b-b470-70fb299cc2fb" />
+  </Folder>
+</Solution>
