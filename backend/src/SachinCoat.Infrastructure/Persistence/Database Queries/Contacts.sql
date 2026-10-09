@@ -1,0 +1,19 @@
+IF OBJECT_ID('Contacts', 'U') IS NULL
+BEGIN
+    CREATE TABLE Contacts
+    (
+        ContactId INT IDENTITY(1,1) PRIMARY KEY,
+
+        Name VARCHAR(150) NOT NULL,
+        Phone VARCHAR(20) NULL,
+        Email VARCHAR(200) NULL,
+
+        Subject VARCHAR(300) NULL,
+        Message VARCHAR(MAX) NOT NULL,
+
+        Status VARCHAR(50) NOT NULL DEFAULT 'New',
+
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+        UpdatedAt DATETIME NULL
+    );
+END;

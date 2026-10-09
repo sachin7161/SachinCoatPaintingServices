@@ -73,4 +73,11 @@ public class AuthController : ControllerBase
             message = "Logout successful."
         });
     }
+
+    [HttpGet("test-exception")]
+    public IActionResult TestException()
+    {
+        throw new Exception(
+            "This is a test exception.");
+    }
 }

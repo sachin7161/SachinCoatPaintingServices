@@ -1,0 +1,13 @@
+
+
+IF OBJECT_ID('Cities', 'U') IS NULL
+BEGIN
+    CREATE TABLE Cities
+    (
+        CityId INT IDENTITY(1,1) PRIMARY KEY,
+        CityName NVARCHAR(100) NOT NULL,
+        IsActive BIT NOT NULL DEFAULT 1,
+        CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+		UpdatedAt DATETIME NULL
+    );
+END;

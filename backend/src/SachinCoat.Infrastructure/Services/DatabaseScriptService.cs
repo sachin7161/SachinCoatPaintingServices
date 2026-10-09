@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using SachinCoat.Infrastructure.Persistence;
 using SachinCoat.Infrastructure.Persistence.Seeder;
 
 namespace SachinCoat.Infrastructure.Services;

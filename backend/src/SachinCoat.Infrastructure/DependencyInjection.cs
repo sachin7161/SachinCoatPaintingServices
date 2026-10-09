@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using SachinCoat.Application.Interfaces;
 using SachinCoat.Infrastructure.Identity;
-using SachinCoat.Infrastructure.Persistence;
 using SachinCoat.Infrastructure.Persistence.Seeder;
 using SachinCoat.Infrastructure.Services;
 using System.Text;
@@ -28,17 +28,48 @@ public static class DependencyInjection
                 "DB_CONNECTION is not configured.");
         }
 
-        services.AddScoped<DatabaseScriptService>();
-        services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IAuthService, AuthService>();
+        // --------------------------------------------
+        // Database Context
+        // --------------------------------------------
+
 
         services.AddDbContext<SachinCoatDbContext>(
             options =>
-                options.UseSqlServer(connectionString));
+            {
+                options.UseSqlServer(connectionString);
+
+                options.ConfigureWarnings(warnings =>
+                    warnings.Ignore(
+                        RelationalEventId.PendingModelChangesWarning));
+            });
+
+
+        // --------------------------------------------
+        // Services
+        // --------------------------------------------
+
+        services.AddScoped<DatabaseScriptService>();
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ICityService, CityService>();
+
+        services.AddScoped<IAreaService, AreaService>();
+
+        services.AddScoped<IPincodeService, PincodeService>();
+
+
+
+        // --------------------------------------------
+        // Identity
+        // --------------------------------------------
 
         services.AddIdentityCore<AppUser>()
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<SachinCoatDbContext>();
+
+        // --------------------------------------------
+        // JWT Configuration
+        // --------------------------------------------
 
         var jwtSecret =
             Environment.GetEnvironmentVariable("JWT_SECRET");
