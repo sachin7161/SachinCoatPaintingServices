@@ -62,6 +62,9 @@ public static class DependencyInjection
        services.AddScoped<IMediaFileService, MediaFileService>();
         services.AddScoped<IBusinessMediaService, BusinessMediaService>();
        services.AddScoped<IClientService, ClientService>();
+      services.AddScoped<IContactService, ContactService>();
+    services.AddScoped<IServiceService, ServiceService>();
+     services.AddScoped<IEnquiryService, EnquiryService>();
 
         // --------------------------------------------
         // Identity

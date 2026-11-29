@@ -23,6 +23,8 @@ public class SachinCoatDbContext : IdentityDbContext<AppUser>
     public DbSet<MediaFile> MediaFiles { get; set; }
     public DbSet<BusinessMedia> BusinessMedia { get; set; }
     public DbSet<Client> Clients { get; set; }
-
+    public DbSet<Contact> Contacts { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<Enquiry> Enquiries { get; set; }
 
 }

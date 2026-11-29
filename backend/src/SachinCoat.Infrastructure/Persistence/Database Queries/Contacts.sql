@@ -13,7 +13,17 @@ BEGIN
 
         Status VARCHAR(50) NOT NULL DEFAULT 'New',
 
+        IsDeleted BIT NOT NULL DEFAULT 0,
+
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
         UpdatedAt DATETIME NULL
     );
+END;
+
+-- Add IsDeleted if table already exists
+IF OBJECT_ID('Contacts', 'U') IS NOT NULL
+   AND COL_LENGTH('Contacts', 'IsDeleted') IS NULL
+BEGIN
+    ALTER TABLE Contacts
+    ADD IsDeleted BIT NOT NULL DEFAULT 0;
 END;
