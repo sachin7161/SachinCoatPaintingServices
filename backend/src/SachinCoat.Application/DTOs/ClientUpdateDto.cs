@@ -12,7 +12,7 @@ public class ClientUpdateDto
     [MaxLength(20)]
     public string Phone { get; set; } = string.Empty;
 
-    [EmailAddress]
+   [EmailAddress]
     [MaxLength(200)]
     public string? Email { get; set; }
 

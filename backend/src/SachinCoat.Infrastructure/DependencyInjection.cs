@@ -65,6 +65,17 @@ public static class DependencyInjection
       services.AddScoped<IContactService, ContactService>();
     services.AddScoped<IServiceService, ServiceService>();
      services.AddScoped<IEnquiryService, EnquiryService>();
+services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IProjectMediaService, ProjectMediaService>();
+        services.AddScoped<ITestimonialService, TestimonialService>();
+       services.AddScoped<IWorkerService, WorkerService>();
+        services.AddScoped<IWorkerAssignmentService, WorkerAssignmentService>();
+        services.AddScoped<
+    IWorkerLocationLogService,
+    WorkerLocationLogService>();
+        services.AddScoped<
+    IWorkerServiceAreaService,
+    WorkerServiceAreaService>();
 
         // --------------------------------------------
         // Identity

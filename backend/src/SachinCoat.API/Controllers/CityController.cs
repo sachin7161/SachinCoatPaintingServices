@@ -1,9 +1,11 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
 namespace SachinCoat.API.Controllers;
+[Authorize]
 
 [ApiController]
 [Route("api/[controller]")]

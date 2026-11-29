@@ -26,5 +26,11 @@ public class SachinCoatDbContext : IdentityDbContext<AppUser>
     public DbSet<Contact> Contacts { get; set; }
     public DbSet<Service> Services { get; set; }
     public DbSet<Enquiry> Enquiries { get; set; }
-
+    public DbSet<Project> Projects { get; set; }
+    public DbSet<ProjectMedia> ProjectMedia { get; set; }
+    public DbSet<Testimonial> Testimonials { get; set; }
+    public DbSet<Worker> Workers { get; set; }
+    public DbSet<WorkerAssignment> WorkerAssignments { get; set; }
+    public DbSet<WorkerLocationLog> WorkerLocationLogs { get; set; }
+    public DbSet<WorkerServiceArea> WorkerServiceAreas { get; set; }
 }
