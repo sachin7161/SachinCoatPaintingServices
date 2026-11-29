@@ -1,5 +1,3 @@
-
-
 IF OBJECT_ID('BusinessProfiles', 'U') IS NULL
 BEGIN
     CREATE TABLE BusinessProfiles
@@ -20,6 +18,7 @@ BEGIN
         Website VARCHAR(500) NULL,
 
         IsActive BIT NOT NULL DEFAULT 1,
+        IsDeleted BIT NOT NULL DEFAULT 0,
 
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
         UpdatedAt DATETIME NULL

@@ -1,20 +1,16 @@
 ﻿using SachinCoat.Application.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace SachinCoat.Application.Interfaces
+namespace SachinCoat.Application.Interfaces;
+
+public interface IPincodeService
 {
-    public interface IPincodeService
-    {
-        Task<IEnumerable<PincodeResponseDto>> GetAllAsync();
+    Task<IEnumerable<PincodeResponseDto>> GetAllAsync();
 
-        Task<PincodeResponseDto?> GetByIdAsync(int id);
+    Task<PincodeResponseDto?> GetByIdAsync(int id);
 
-        Task<PincodeResponseDto> CreateAsync(PincodeCreateDto dto);
+    Task<PincodeResponseDto> CreateAsync(PincodeCreateDto dto);
 
-        Task<bool> UpdateAsync(int id, PincodeUpdateDto dto);
+    Task<bool> UpdateAsync(int id, PincodeUpdateDto dto);
 
-        Task<bool> DeleteAsync(int id);
-    }
+    Task<bool> DeleteAsync(int id);
 }

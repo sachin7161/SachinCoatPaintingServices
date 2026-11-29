@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
@@ -19,64 +18,51 @@ public class PincodeController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        return Ok(await _pincodeService.GetAllAsync());
+        var result = await _pincodeService.GetAllAsync();
+        return Ok(result);
     }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var pincode = await _pincodeService.GetByIdAsync(id);
+        var result = await _pincodeService.GetByIdAsync(id);
 
-        if (pincode == null)
+        if (result == null)
             return NotFound(new { message = "Pincode not found." });
 
-        return Ok(pincode);
+        return Ok(result);
     }
 
     [HttpPost]
     public async Task<IActionResult> Create(PincodeCreateDto dto)
     {
-        try
-        {
-            var pincode = await _pincodeService.CreateAsync(dto);
+        var result = await _pincodeService.CreateAsync(dto);
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = pincode.PincodeId },
-                pincode);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.PincodeId },
+            result);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, PincodeUpdateDto dto)
     {
-        try
-        {
-            var updated = await _pincodeService.UpdateAsync(id, dto);
+        var result = await _pincodeService.UpdateAsync(id, dto);
 
-            if (!updated)
-                return NotFound(new { message = "Pincode not found." });
+        if (!result)
+            return NotFound(new { message = "Pincode not found." });
 
-            return NoContent();
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        return Ok(new { message = "Pincode updated successfully." });
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _pincodeService.DeleteAsync(id);
+        var result = await _pincodeService.DeleteAsync(id);
 
-        if (!deleted)
+        if (!result)
             return NotFound(new { message = "Pincode not found." });
 
-        return NoContent();
+        return Ok(new { message = "Pincode deleted successfully." });
     }
 }

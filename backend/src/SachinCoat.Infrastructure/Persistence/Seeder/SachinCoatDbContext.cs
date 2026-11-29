@@ -18,5 +18,11 @@ public class SachinCoatDbContext : IdentityDbContext<AppUser>
 
     public DbSet<Pincode> Pincodes { get; set; }
 
+    public DbSet<Location> Locations { get; set; }
+    public DbSet<BusinessProfile> BusinessProfiles { get; set; }
+    public DbSet<MediaFile> MediaFiles { get; set; }
+    public DbSet<BusinessMedia> BusinessMedia { get; set; }
+    public DbSet<Client> Clients { get; set; }
+
 
 }

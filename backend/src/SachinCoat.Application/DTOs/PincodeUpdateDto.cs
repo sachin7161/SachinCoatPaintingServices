@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace SachinCoat.Application.DTOs;
 
-namespace SachinCoat.Application.DTOs
+public class PincodeUpdateDto
 {
-    public class PincodeUpdateDto
-    {
-        public string PincodeValue { get; set; } = string.Empty;
+    public int CityId { get; set; }
 
-        public int AreaId { get; set; }
-    }
+    public int? AreaId { get; set; }
+
+    public string PincodeValue { get; set; } = string.Empty;
 }

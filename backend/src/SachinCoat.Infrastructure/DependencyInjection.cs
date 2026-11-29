@@ -57,7 +57,11 @@ public static class DependencyInjection
 
         services.AddScoped<IPincodeService, PincodeService>();
 
-
+        services.AddScoped<ILocationService, LocationService>();
+        services.AddScoped<IBusinessProfileService, BusinessProfileService>();
+       services.AddScoped<IMediaFileService, MediaFileService>();
+        services.AddScoped<IBusinessMediaService, BusinessMediaService>();
+       services.AddScoped<IClientService, ClientService>();
 
         // --------------------------------------------
         // Identity
