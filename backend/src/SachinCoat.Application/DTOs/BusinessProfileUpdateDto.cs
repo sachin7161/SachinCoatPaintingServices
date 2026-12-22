@@ -12,6 +12,8 @@ public class BusinessProfileUpdateDto
 
     public string? Email { get; set; }
 
+    public int? LocationId { get; set; }
+
     public string? Address { get; set; }
 
     public string? About { get; set; }

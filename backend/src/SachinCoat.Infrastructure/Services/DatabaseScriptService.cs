@@ -6,6 +6,9 @@ namespace SachinCoat.Infrastructure.Services;
 
 public class DatabaseScriptService
 {
+    private const string ScriptResourcePrefix =
+        "SachinCoat.Infrastructure.Persistence.DatabaseQueries.";
+
     private readonly SachinCoatDbContext _context;
     private readonly ILogger<DatabaseScriptService> _logger;
 
@@ -19,32 +22,24 @@ public class DatabaseScriptService
 
     public async Task ExecuteScriptsAsync()
     {
-        var folderPath = Path.Combine(
-            AppContext.BaseDirectory,
-            "Persistence",
-            "Database Queries"
-        );
-
-        if (!Directory.Exists(folderPath))
-        {
-            throw new DirectoryNotFoundException(
-                $"Database Queries folder not found: {folderPath}");
-        }
-
-        var sqlFiles = Directory
-            .GetFiles(folderPath, "*.sql")
-            .OrderBy(file => file)
+        var assembly = typeof(DatabaseScriptService).Assembly;
+        var scripts = assembly
+            .GetManifestResourceNames()
+            .Where(name => name.StartsWith(
+                ScriptResourcePrefix,
+                StringComparison.Ordinal))
+            .OrderBy(name => name, StringComparer.Ordinal)
             .ToList();
 
-        if (!sqlFiles.Any())
+        if (scripts.Count == 0)
         {
             throw new FileNotFoundException(
-                $"No SQL files found in: {folderPath}");
+                "No embedded database scripts were found in the Infrastructure assembly.");
         }
 
-        foreach (var file in sqlFiles)
+        foreach (var resourceName in scripts)
         {
-            var fileName = Path.GetFileName(file);
+            var fileName = resourceName[ScriptResourcePrefix.Length..];
 
             try
             {
@@ -52,7 +47,12 @@ public class DatabaseScriptService
                     "Executing database script: {FileName}",
                     fileName);
 
-                var sql = await File.ReadAllTextAsync(file);
+                await using var stream =
+                    assembly.GetManifestResourceStream(resourceName)
+                    ?? throw new FileNotFoundException(
+                        $"Database script resource not found: {resourceName}");
+                using var reader = new StreamReader(stream);
+                var sql = await reader.ReadToEndAsync();
 
                 if (string.IsNullOrWhiteSpace(sql))
                 {

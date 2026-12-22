@@ -19,6 +19,7 @@ public class LocationService : ILocationService
     {
         return await _context.Locations
             .AsNoTracking()
+            .Where(l => l.IsActive && !l.IsDeleted)
             .Select(l => new LocationResponseDto
             {
                 LocationId = l.LocationId,
@@ -46,6 +47,8 @@ public class LocationService : ILocationService
                 Longitude = l.Longitude,
                 GoogleMapsUrl = l.GoogleMapsUrl,
                 LocationAccuracy = l.LocationAccuracy,
+                IsActive = l.IsActive,
+                IsDeleted = l.IsDeleted,
                 CreatedAt = l.CreatedAt,
                 UpdatedAt = l.UpdatedAt
             })
@@ -56,7 +59,7 @@ public class LocationService : ILocationService
     {
         return await _context.Locations
             .AsNoTracking()
-            .Where(l => l.LocationId == id)
+            .Where(l => l.LocationId == id && !l.IsDeleted)
             .Select(l => new LocationResponseDto
             {
                 LocationId = l.LocationId,
@@ -80,6 +83,8 @@ public class LocationService : ILocationService
                 Longitude = l.Longitude,
                 GoogleMapsUrl = l.GoogleMapsUrl,
                 LocationAccuracy = l.LocationAccuracy,
+                IsActive = l.IsActive,
+                IsDeleted = l.IsDeleted,
                 CreatedAt = l.CreatedAt,
                 UpdatedAt = l.UpdatedAt
             })
@@ -124,6 +129,8 @@ public class LocationService : ILocationService
             Longitude = dto.Longitude,
             GoogleMapsUrl = dto.GoogleMapsUrl,
             LocationAccuracy = dto.LocationAccuracy,
+            IsActive = true,
+            IsDeleted = false,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -137,7 +144,7 @@ public class LocationService : ILocationService
     public async Task<bool> UpdateAsync(int id, LocationUpdateDto dto)
     {
         var location = await _context.Locations
-            .FirstOrDefaultAsync(l => l.LocationId == id);
+            .FirstOrDefaultAsync(l => l.LocationId == id && !l.IsDeleted);
 
         if (location == null)
             return false;
@@ -176,6 +183,7 @@ public class LocationService : ILocationService
         location.Longitude = dto.Longitude;
         location.GoogleMapsUrl = dto.GoogleMapsUrl;
         location.LocationAccuracy = dto.LocationAccuracy;
+        location.IsActive = true;
         location.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -186,12 +194,25 @@ public class LocationService : ILocationService
     public async Task<bool> DeleteAsync(int id)
     {
         var location = await _context.Locations
-            .FirstOrDefaultAsync(l => l.LocationId == id);
+            .FirstOrDefaultAsync(l => l.LocationId == id && !l.IsDeleted);
 
         if (location == null)
             return false;
 
-        _context.Locations.Remove(location);
+        var isBusinessLocation = await _context.BusinessProfiles
+            .AnyAsync(profile =>
+                profile.LocationId == id &&
+                !profile.IsDeleted);
+
+        if (isBusinessLocation)
+        {
+            throw new InvalidOperationException(
+                "This location is assigned to the business profile. Unlink it before deleting.");
+        }
+
+        location.IsActive = false;
+        location.IsDeleted = true;
+        location.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
 

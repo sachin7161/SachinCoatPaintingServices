@@ -1,5 +1,6 @@
 
 using DotNetEnv;
+using Microsoft.AspNetCore.Authorization;
 using SachinCoat.API.Middleware;
 using SachinCoat.Infrastructure;
 using SachinCoat.Infrastructure.Persistence;
@@ -54,9 +55,34 @@ builder.Host.UseSerilog();
 
 builder.Services.AddControllers();
 
+var adminPolicy = new AuthorizationPolicyBuilder()
+    .RequireRole("Admin", "Super Admin")
+    .Build();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.DefaultPolicy = adminPolicy;
+    options.FallbackPolicy = adminPolicy;
+});
+
 builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
+
+// ============================================================
+// CORS Configuration
+// ============================================================
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 // ============================================================
 // Swagger + JWT Bearer Authorization
@@ -92,6 +118,8 @@ builder.Services.AddSwaggerGen(options =>
 // ============================================================
 
 var app = builder.Build();
+app.UseCors("AllowAngular");
+
 
 await DatabaseInitializer.InitializeAsync(app.Services);
 
@@ -112,6 +140,8 @@ app.UseSwaggerUI(options =>
 app.UseStaticFiles();
 
 app.UseHttpsRedirection();
+
+// CORS must run before Authentication and Authorization
 
 app.UseAuthentication();
 

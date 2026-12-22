@@ -12,9 +12,13 @@ BEGIN
         IsActive BIT NOT NULL DEFAULT 1,
         IsDeleted BIT NOT NULL DEFAULT 0,
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
-        UpdateAt DATETIME NULL
+        UpdateAt DATETIME NULL,
+        UpdatedAt DATETIME NULL
     );
 END;
+
+IF COL_LENGTH('Testimonials', 'UpdatedAt') IS NULL
+    ALTER TABLE Testimonials ADD UpdatedAt DATETIME NULL;
 
 IF COL_LENGTH('Testimonials', 'IsDeleted') IS NULL
 BEGIN

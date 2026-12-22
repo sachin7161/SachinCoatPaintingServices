@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
@@ -20,6 +21,7 @@ public class AuthController : ControllerBase
     // Register
     // ============================================================
 
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register(
         RegisterRequest request)
@@ -34,6 +36,7 @@ public class AuthController : ControllerBase
     // Login
     // ============================================================
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         LoginRequest request)
@@ -48,6 +51,7 @@ public class AuthController : ControllerBase
     // Refresh Token
     // ============================================================
 
+    [AllowAnonymous]
     [HttpPost("refresh-token")]
     public async Task<IActionResult> RefreshToken(
         RefreshTokenRequest request)
@@ -62,6 +66,7 @@ public class AuthController : ControllerBase
     // Logout
     // ============================================================
 
+    [AllowAnonymous]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout(
         LogoutRequest request)

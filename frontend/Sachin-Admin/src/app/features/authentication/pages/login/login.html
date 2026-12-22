@@ -1,0 +1,58 @@
+
+<div class="login-container">
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="login-logo">SC</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to SachinCoat Admin Panel</p>
+    </div>
+
+    <form (ngSubmit)="login()">
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <p *ngIf="errorMessage" class="error">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'Logging in...' : 'Sign In' }}
+      </button>
+
+    </form>
+
+    <div class="login-footer">
+      © 2026 SachinCoat Painting Services
+    </div>
+
+  </div>
+</div>

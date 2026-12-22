@@ -159,6 +159,32 @@ public class MediaFileService : IMediaFileService
     public async Task<MediaFileResponseDto> CreateAsync(
         MediaFileCreateDto dto)
     {
+        return await CreateAsync(dto, null);
+    }
+
+    public async Task<MediaFileResponseDto> CreateProjectImageAsync(
+        IFormFile file)
+    {
+        await ValidateProjectImageAsync(file);
+
+        var contentType = Path.GetExtension(file.FileName).ToLowerInvariant() switch
+        {
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => throw new ArgumentException(
+                "Project images must be JPG, JPEG, PNG or WEBP.")
+        };
+
+        return await CreateAsync(
+            new MediaFileCreateDto { File = file },
+            contentType);
+    }
+
+    private async Task<MediaFileResponseDto> CreateAsync(
+        MediaFileCreateDto dto,
+        string? contentType)
+    {
         ValidateFile(dto.File);
 
         var uniqueFileName = await SaveFileAsync(dto.File);
@@ -169,7 +195,7 @@ public class MediaFileService : IMediaFileService
             {
                 FileName = Path.GetFileName(dto.File.FileName),
                 FileUrl = $"/MediaFiles/{uniqueFileName}",
-                FileType = dto.File.ContentType,
+                FileType = contentType ?? dto.File.ContentType,
                 FileSize = dto.File.Length,
                 UploadedAt = DateTime.UtcNow,
                 IsActive = true
@@ -186,6 +212,45 @@ public class MediaFileService : IMediaFileService
             DeletePhysicalFile($"/MediaFiles/{uniqueFileName}");
             throw;
         }
+    }
+
+    private static async Task ValidateProjectImageAsync(IFormFile? file)
+    {
+        if (file == null || file.Length == 0)
+            throw new ArgumentException("Please select a project image.");
+
+        if (file.Length > MaxFileSize)
+            throw new ArgumentException("Maximum project image size allowed is 20 MB.");
+
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp"))
+            throw new ArgumentException(
+                "Project images must be JPG, JPEG, PNG or WEBP.");
+
+        var header = new byte[12];
+        await using var stream = file.OpenReadStream();
+        var bytesRead = await stream.ReadAsync(header.AsMemory());
+
+        var validSignature = extension switch
+        {
+            ".jpg" or ".jpeg" => bytesRead >= 3 &&
+                header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            ".png" => bytesRead >= 8 &&
+                header[0] == 0x89 && header[1] == 0x50 &&
+                header[2] == 0x4E && header[3] == 0x47 &&
+                header[4] == 0x0D && header[5] == 0x0A &&
+                header[6] == 0x1A && header[7] == 0x0A,
+            ".webp" => bytesRead >= 12 &&
+                header[0] == (byte)'R' && header[1] == (byte)'I' &&
+                header[2] == (byte)'F' && header[3] == (byte)'F' &&
+                header[8] == (byte)'W' && header[9] == (byte)'E' &&
+                header[10] == (byte)'B' && header[11] == (byte)'P',
+            _ => false
+        };
+
+        if (!validSignature)
+            throw new ArgumentException(
+                "The selected file is not a valid JPG, PNG or WEBP image.");
     }
 
     public async Task<bool> UpdateAsync(

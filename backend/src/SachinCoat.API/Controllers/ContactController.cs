@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
@@ -40,6 +41,7 @@ public class ContactController : ControllerBase
 
     // CREATE
     [HttpPost]
+    [AllowAnonymous]
     public async Task<IActionResult> Create([FromBody] ContactCreateDto dto)
     {
         var result = await _service.CreateAsync(dto);

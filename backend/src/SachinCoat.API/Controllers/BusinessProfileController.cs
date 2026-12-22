@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
@@ -17,11 +18,20 @@ public class BusinessProfileController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetAll()
     {
         var result = await _businessProfileService.GetAllAsync();
 
         return Ok(result);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("public")]
+    public async Task<IActionResult> GetPublic()
+    {
+        var result = await _businessProfileService.GetAllAsync();
+        return Ok(result.Where(profile => profile.IsActive && !profile.IsDeleted));
     }
 
     [HttpGet("{id:int}")]
@@ -42,12 +52,19 @@ public class BusinessProfileController : ControllerBase
     public async Task<IActionResult> Create(
         [FromBody] BusinessProfileCreateDto dto)
     {
-        var result = await _businessProfileService.CreateAsync(dto);
+        try
+        {
+            var result = await _businessProfileService.CreateAsync(dto);
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = result.BusinessProfileId },
-            result);
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = result.BusinessProfileId },
+                result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{id:int}")]
@@ -55,18 +72,25 @@ public class BusinessProfileController : ControllerBase
         int id,
         [FromBody] BusinessProfileUpdateDto dto)
     {
-        var result = await _businessProfileService.UpdateAsync(id, dto);
-
-        if (!result)
-            return NotFound(new
-            {
-                message = "Business profile not found."
-            });
-
-        return Ok(new
+        try
         {
-            message = "Business profile updated successfully."
-        });
+            var result = await _businessProfileService.UpdateAsync(id, dto);
+
+            if (!result)
+                return NotFound(new
+                {
+                    message = "Business profile not found."
+                });
+
+            return Ok(new
+            {
+                message = "Business profile updated successfully."
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id:int}")]

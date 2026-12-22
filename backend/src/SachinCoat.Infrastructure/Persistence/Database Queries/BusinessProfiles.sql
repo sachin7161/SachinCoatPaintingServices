@@ -11,6 +11,7 @@ BEGIN
         WhatsApp VARCHAR(20) NULL,
         Email VARCHAR(200) NULL,
 
+        LocationId INT NULL,
         Address VARCHAR(500) NULL,
 
         About VARCHAR(MAX) NULL,
@@ -24,3 +25,6 @@ BEGIN
         UpdatedAt DATETIME NULL
     );
 END;
+
+IF COL_LENGTH('BusinessProfiles', 'LocationId') IS NULL
+    ALTER TABLE BusinessProfiles ADD LocationId INT NULL;

@@ -24,6 +24,30 @@ public class ProjectMediaService : IProjectMediaService
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<PublicProjectMediaDto>> GetPublicGalleryAsync()
+    {
+        return await (
+            from projectMedia in _context.ProjectMedia.AsNoTracking()
+            join mediaFile in _context.MediaFiles.AsNoTracking()
+                on projectMedia.MediaFileId equals mediaFile.MediaFileId
+            join project in _context.Projects.AsNoTracking()
+                on projectMedia.ProjectId equals project.ProjectId
+            where !projectMedia.IsDeleted &&
+                  mediaFile.IsActive &&
+                  project.IsActive &&
+                  !project.IsDeleted
+            orderby projectMedia.DisplayOrder, projectMedia.CreatedAt descending
+            select new PublicProjectMediaDto
+            {
+                ProjectId = projectMedia.ProjectId,
+                MediaType = projectMedia.MediaType,
+                Caption = projectMedia.Caption,
+                DisplayOrder = projectMedia.DisplayOrder,
+                FileUrl = mediaFile.FileUrl
+            })
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<ProjectMediaResponseDto>> GetByProjectIdAsync(
         int projectId)
     {

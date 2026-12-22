@@ -26,6 +26,24 @@ public class ProjectService : IProjectService
         return projects.Select(MapToDto);
     }
 
+    public async Task<IEnumerable<PublicProjectDto>> GetPublicPortfolioAsync()
+    {
+        return await _context.Projects
+            .AsNoTracking()
+            .Where(project => project.IsActive && !project.IsDeleted)
+            .OrderByDescending(project => project.CreatedAt)
+            .Take(6)
+            .Select(project => new PublicProjectDto
+            {
+                ProjectId = project.ProjectId,
+                ProjectName = project.ProjectName,
+                ImageUrl = project.ImageUrl,
+                Description = project.Description,
+                Status = project.Status
+            })
+            .ToListAsync();
+    }
+
     public async Task<ProjectResponseDto?> GetByIdAsync(int id)
     {
         var project = await _context.Projects
@@ -107,6 +125,25 @@ public class ProjectService : IProjectService
         return MapToDto(project);
     }
 
+    public async Task<ProjectResponseDto?> UpdateImageAsync(
+        int id,
+        string imageUrl)
+    {
+        var project = await _context.Projects
+            .FirstOrDefaultAsync(x =>
+                x.ProjectId == id && !x.IsDeleted);
+
+        if (project == null)
+            return null;
+
+        project.ImageUrl = imageUrl;
+        project.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return MapToDto(project);
+    }
+
     public async Task<bool> DeleteAsync(int id)
     {
         var project = await _context.Projects
@@ -174,6 +211,8 @@ public class ProjectService : IProjectService
         {
             "Pending",
             "InProgress",
+            "In Progress",
+            "On Hold",
             "Completed",
             "Cancelled"
         };
@@ -196,6 +235,7 @@ public class ProjectService : IProjectService
             ServiceId = project.ServiceId,
             LocationId = project.LocationId,
             ProjectName = project.ProjectName,
+            ImageUrl = project.ImageUrl,
             Description = project.Description,
             StartDate = project.StartDate,
             EndDate = project.EndDate,

@@ -1,0 +1,86 @@
+{
+  "hash": "fe25c7ef",
+  "configHash": "57163874",
+  "lockfileHash": "78830f24",
+  "browserHash": "90eee8f6",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "0c933b73",
+      "needsInterop": false
+    },
+    "@angular/common/http": {
+      "src": "../../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "d088757e",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "99228c1c",
+      "needsInterop": false
+    },
+    "@angular/core/rxjs-interop": {
+      "src": "../../../../../../../node_modules/@angular/core/fesm2022/rxjs-interop.mjs",
+      "file": "@angular_core_rxjs-interop.js",
+      "fileHash": "63651e8c",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "5976c5ca",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "cd1df4f9",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "7aaa08aa",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "7eba5c9d",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "_resource-chunk-ZQ1Pvx1h": {
+      "file": "_resource-chunk-ZQ1Pvx1h.js",
+      "isDynamicEntry": false
+    },
+    "_xhr-chunk-BjYAKuzt": {
+      "file": "_xhr-chunk-BjYAKuzt.js",
+      "isDynamicEntry": false
+    },
+    "common-B7VIic_P": {
+      "file": "common-B7VIic_P.js",
+      "isDynamicEntry": false
+    },
+    "core-CTq-0-Dd": {
+      "file": "core-CTq-0-Dd.js",
+      "isDynamicEntry": false
+    },
+    "esm5-Doa4YBQt": {
+      "file": "esm5-Doa4YBQt.js",
+      "isDynamicEntry": false
+    },
+    "http-HGKXR6rm": {
+      "file": "http-HGKXR6rm.js",
+      "isDynamicEntry": false
+    },
+    "platform-browser-BEMugM0J": {
+      "file": "platform-browser-BEMugM0J.js",
+      "isDynamicEntry": false
+    }
+  }
+}

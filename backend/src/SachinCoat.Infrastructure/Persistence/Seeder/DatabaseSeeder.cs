@@ -26,6 +26,12 @@ public static class DatabaseSeeder
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+        const string superAdminRole = "Super Admin";
+        if (!roles.Contains(superAdminRole, StringComparer.OrdinalIgnoreCase))
+        {
+            roles.Add(superAdminRole);
+        }
+
         // --------------------------------------------
         // Create missing roles
         // --------------------------------------------
@@ -70,8 +76,13 @@ public static class DatabaseSeeder
             // --------------------------------------------
 
             var adminPassword =
-                Environment.GetEnvironmentVariable("ADMIN_PASSWORD")
-                ?? "Admin@123";
+                Environment.GetEnvironmentVariable("ADMIN_PASSWORD");
+
+            if (string.IsNullOrWhiteSpace(adminPassword))
+            {
+                throw new InvalidOperationException(
+                    "ADMIN_PASSWORD must be configured before the initial administrator can be created.");
+            }
 
             var adminUser = new AppUser
             {
@@ -96,29 +107,23 @@ public static class DatabaseSeeder
                     $"Failed to create initial Super Admin user: {errors}");
             }
 
-            // --------------------------------------------
-            // Assign Super Admin role
-            // --------------------------------------------
+            existingAdmin = adminUser;
+        }
 
-            if (roles.Contains(
-                "Super Admin",
-                StringComparer.OrdinalIgnoreCase))
+        if (!await userManager.IsInRoleAsync(existingAdmin, superAdminRole))
+        {
+            var roleResult = await userManager.AddToRoleAsync(
+                existingAdmin,
+                superAdminRole);
+
+            if (!roleResult.Succeeded)
             {
-                var roleResult =
-                    await userManager.AddToRoleAsync(
-                        adminUser,
-                        "Super Admin");
+                var errors = string.Join(
+                    ", ",
+                    roleResult.Errors.Select(e => e.Description));
 
-                if (!roleResult.Succeeded)
-                {
-                    var errors = string.Join(
-                        ", ",
-                        roleResult.Errors.Select(
-                            e => e.Description));
-
-                    throw new InvalidOperationException(
-                        $"Failed to assign Super Admin role: {errors}");
-                }
+                throw new InvalidOperationException(
+                    $"Failed to assign Super Admin role: {errors}");
             }
         }
     }

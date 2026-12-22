@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
@@ -25,6 +26,7 @@ public class TestimonialController : ControllerBase
 
     // GET APPROVED FOR PUBLIC WEBSITE
     [HttpGet("approved")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetApproved()
     {
         var result = await _testimonialService.GetApprovedAsync();

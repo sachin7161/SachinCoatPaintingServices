@@ -15,7 +15,7 @@ BEGIN
         Message VARCHAR(MAX) NULL,
 
         Status VARCHAR(50) NOT NULL DEFAULT 'New',
-
+        IsActive BIT NOT NULL DEFAULT 1,
         IsDeleted BIT NOT NULL DEFAULT 0,
 
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
@@ -30,4 +30,10 @@ IF OBJECT_ID('Enquiries', 'U') IS NOT NULL
 BEGIN
     ALTER TABLE Enquiries
     ADD IsDeleted BIT NOT NULL DEFAULT 0;
+END;
+
+IF COL_LENGTH('Enquiries', 'IsActive') IS NULL
+BEGIN
+    ALTER TABLE Enquiries
+    ADD IsActive BIT NOT NULL DEFAULT 1;
 END;

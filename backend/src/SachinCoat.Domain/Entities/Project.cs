@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SachinCoat.Domain.Entities;
 
@@ -20,6 +21,9 @@ public class Project
     [MaxLength(200)]
     public string ProjectName { get; set; } = string.Empty;
 
+    [MaxLength(500)]
+    public string? ImageUrl { get; set; }
+
     public string? Description { get; set; }
 
     public DateTime? StartDate { get; set; }
@@ -30,8 +34,10 @@ public class Project
     [MaxLength(50)]
     public string Status { get; set; } = "Pending";
 
+    [Column(TypeName = "decimal(18,2)")]
     public decimal? EstimatedAmount { get; set; }
 
+    [Column(TypeName = "decimal(18,2)")]
     public decimal? FinalAmount { get; set; }
 
     public bool IsActive { get; set; } = true;

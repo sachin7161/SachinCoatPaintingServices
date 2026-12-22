@@ -33,3 +33,9 @@ BEGIN
     ADD IsDeleted BIT NOT NULL
         CONSTRAINT DF_Projects_IsDeleted DEFAULT 0;
 END;
+
+IF COL_LENGTH('Projects', 'ImageUrl') IS NULL
+BEGIN
+    ALTER TABLE Projects
+    ADD ImageUrl VARCHAR(500) NULL;
+END;

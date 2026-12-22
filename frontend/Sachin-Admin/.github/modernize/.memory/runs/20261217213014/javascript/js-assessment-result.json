@@ -1,0 +1,113 @@
+{
+  "input_name": "JavaScript/TypeScript dependency updates",
+  "analysis_method": "npm-check-updates",
+  "status": "success",
+  "result": {
+    "finding": "16 dependency update(s) available",
+    "confidence": "high",
+    "evidence": [
+      "D:\\Personal Projects\\SachinCoatPaintingServices\\frontend\\Sachin-Admin\\.github\\modernize\\.memory\\runs\\20261217213014\\javascript\\js-assessment-report.md"
+    ],
+    "values": [
+      {
+        "category": "Updates",
+        "package": "rxjs",
+        "current": "~7.8.0",
+        "latest": "~7.8.2"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/build",
+        "current": "^22.0.7",
+        "latest": "^22.3.2"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/cli",
+        "current": "^22.0.7",
+        "latest": "^22.3.2"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/common",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/compiler",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/compiler-cli",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/core",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/forms",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/platform-browser",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "@angular/router",
+        "current": "^22.0.0",
+        "latest": "^22.3.3"
+      },
+      {
+        "category": "Updates",
+        "package": "prettier",
+        "current": "^3.8.1",
+        "latest": "^3.10.3"
+      },
+      {
+        "category": "Updates",
+        "package": "tslib",
+        "current": "^2.3.0",
+        "latest": "^2.9.1"
+      },
+      {
+        "category": "Updates",
+        "package": "jsdom",
+        "current": "^28.0.0",
+        "latest": "^31.3.0"
+      },
+      {
+        "category": "Updates",
+        "package": "npm",
+        "current": "11.13.0",
+        "latest": "12.2.3"
+      },
+      {
+        "category": "Updates",
+        "package": "typescript",
+        "current": "~6.0.2",
+        "latest": "~7.0.2"
+      },
+      {
+        "category": "Updates",
+        "package": "vitest",
+        "current": "^4.0.8",
+        "latest": "^5.1.2"
+      }
+    ]
+  },
+  "execution_time_seconds": 0,
+  "timestamp": "2026-12-17T16:00:31.594Z",
+  "run_id": "20261217213014"
+}

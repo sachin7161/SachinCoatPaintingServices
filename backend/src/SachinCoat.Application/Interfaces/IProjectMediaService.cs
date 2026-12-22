@@ -6,6 +6,8 @@ public interface IProjectMediaService
 {
     Task<IEnumerable<ProjectMediaResponseDto>> GetAllAsync();
 
+    Task<IEnumerable<PublicProjectMediaDto>> GetPublicGalleryAsync();
+
     Task<IEnumerable<ProjectMediaResponseDto>> GetByProjectIdAsync(int projectId);
 
     Task<ProjectMediaResponseDto?> GetByIdAsync(int id);

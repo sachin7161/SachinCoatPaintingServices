@@ -15,13 +15,20 @@ public class Location
 
     public int? PincodeId { get; set; }
 
+    [Column(TypeName = "decimal(10,7)")]
     public decimal? Latitude { get; set; }
 
+    [Column(TypeName = "decimal(10,7)")]
     public decimal? Longitude { get; set; }
 
     public string? GoogleMapsUrl { get; set; }
 
+    [Column(TypeName = "decimal(10,2)")]
     public decimal? LocationAccuracy { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public bool IsDeleted { get; set; }
 
     public DateTime CreatedAt { get; set; }
 

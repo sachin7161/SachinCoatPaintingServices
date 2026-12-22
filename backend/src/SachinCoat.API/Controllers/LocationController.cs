@@ -75,11 +75,18 @@ public class LocationController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _locationService.DeleteAsync(id);
+        try
+        {
+            var deleted = await _locationService.DeleteAsync(id);
 
-        if (!deleted)
-            return NotFound(new { message = "Location not found." });
+            if (!deleted)
+                return NotFound(new { message = "Location not found." });
 
-        return NoContent();
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 }

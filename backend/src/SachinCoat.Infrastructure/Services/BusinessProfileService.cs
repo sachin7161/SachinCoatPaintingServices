@@ -28,6 +28,7 @@ public class BusinessProfileService : IBusinessProfileService
                 Phone = b.Phone,
                 WhatsApp = b.WhatsApp,
                 Email = b.Email,
+                LocationId = b.LocationId,
                 Address = b.Address,
                 About = b.About,
                 Website = b.Website,
@@ -52,6 +53,7 @@ public class BusinessProfileService : IBusinessProfileService
                 Phone = b.Phone,
                 WhatsApp = b.WhatsApp,
                 Email = b.Email,
+                LocationId = b.LocationId,
                 Address = b.Address,
                 About = b.About,
                 Website = b.Website,
@@ -69,6 +71,8 @@ public class BusinessProfileService : IBusinessProfileService
         if (string.IsNullOrWhiteSpace(dto.BusinessName))
             throw new ArgumentException("Business name is required.");
 
+        await ValidateLocationAsync(dto.LocationId);
+
         var businessProfile = new BusinessProfile
         {
             BusinessName = dto.BusinessName.Trim(),
@@ -76,10 +80,11 @@ public class BusinessProfileService : IBusinessProfileService
             Phone = dto.Phone?.Trim(),
             WhatsApp = dto.WhatsApp?.Trim(),
             Email = dto.Email?.Trim(),
+            LocationId = dto.LocationId,
             Address = dto.Address?.Trim(),
             About = dto.About?.Trim(),
             Website = dto.Website?.Trim(),
-            IsActive = true,
+            IsActive = dto.IsActive,
             IsDeleted = false,
             CreatedAt = DateTime.UtcNow
         };
@@ -105,11 +110,14 @@ public class BusinessProfileService : IBusinessProfileService
         if (string.IsNullOrWhiteSpace(dto.BusinessName))
             throw new ArgumentException("Business name is required.");
 
+        await ValidateLocationAsync(dto.LocationId);
+
         businessProfile.BusinessName = dto.BusinessName.Trim();
         businessProfile.Tagline = dto.Tagline?.Trim();
         businessProfile.Phone = dto.Phone?.Trim();
         businessProfile.WhatsApp = dto.WhatsApp?.Trim();
         businessProfile.Email = dto.Email?.Trim();
+        businessProfile.LocationId = dto.LocationId;
         businessProfile.Address = dto.Address?.Trim();
         businessProfile.About = dto.About?.Trim();
         businessProfile.Website = dto.Website?.Trim();
@@ -119,6 +127,19 @@ public class BusinessProfileService : IBusinessProfileService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    private async Task ValidateLocationAsync(int? locationId)
+    {
+        if (locationId.HasValue &&
+            !await _context.Locations.AnyAsync(
+                location =>
+                    location.LocationId == locationId.Value &&
+                    location.IsActive &&
+                    !location.IsDeleted))
+        {
+            throw new ArgumentException("The selected business location does not exist.");
+        }
     }
 
     public async Task<bool> DeleteAsync(int id)

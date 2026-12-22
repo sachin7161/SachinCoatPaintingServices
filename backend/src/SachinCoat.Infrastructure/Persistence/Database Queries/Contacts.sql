@@ -12,7 +12,7 @@ BEGIN
         Message VARCHAR(MAX) NOT NULL,
 
         Status VARCHAR(50) NOT NULL DEFAULT 'New',
-
+        IsActive BIT NOT NULL DEFAULT 1,
         IsDeleted BIT NOT NULL DEFAULT 0,
 
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
@@ -26,4 +26,10 @@ IF OBJECT_ID('Contacts', 'U') IS NOT NULL
 BEGIN
     ALTER TABLE Contacts
     ADD IsDeleted BIT NOT NULL DEFAULT 0;
+END;
+
+IF COL_LENGTH('Contacts', 'IsActive') IS NULL
+BEGIN
+    ALTER TABLE Contacts
+    ADD IsActive BIT NOT NULL DEFAULT 1;
 END;

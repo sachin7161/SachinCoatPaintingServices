@@ -7,7 +7,11 @@ BEGIN
         CityId INT IDENTITY(1,1) PRIMARY KEY,
         CityName NVARCHAR(100) NOT NULL,
         IsActive BIT NOT NULL DEFAULT 1,
+        IsDeleted BIT NOT NULL DEFAULT 0,
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
 		UpdatedAt DATETIME NULL
     );
 END;
+
+IF COL_LENGTH('Cities', 'IsDeleted') IS NULL
+    ALTER TABLE Cities ADD IsDeleted BIT NOT NULL DEFAULT 0;

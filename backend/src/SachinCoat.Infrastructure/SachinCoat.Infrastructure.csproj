@@ -11,9 +11,9 @@
     <Folder Include="Persistence\Database Queries\" />
   </ItemGroup>
 	<ItemGroup>
-		<Content Include="Persistence\Database Queries\**\*.sql">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
+		<EmbeddedResource Include="Persistence\Database Queries\**\*.sql">
+			<LogicalName>SachinCoat.Infrastructure.Persistence.DatabaseQueries.%(Filename)%(Extension)</LogicalName>
+		</EmbeddedResource>
 	</ItemGroup>
 	<ItemGroup>
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />

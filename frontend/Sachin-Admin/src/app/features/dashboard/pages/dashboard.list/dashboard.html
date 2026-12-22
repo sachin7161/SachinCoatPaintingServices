@@ -1,0 +1,268 @@
+
+<div class="dashboard">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div>
+      <span class="breadcrumb">Admin / Overview</span>
+      <h1>Dashboard Overview</h1>
+      <p>Welcome back! Here's what's happening with your business.</p>
+    </div>
+
+    <div class="header-date">
+      <span class="date-icon">▦</span>
+      <div>
+        <strong>{{ currentDate | date:'dd MMM yyyy' }}</strong>
+        <small>Today</small>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-state" *ngIf="isLoading" role="status" aria-live="polite">
+    <span class="loading-indicator" aria-hidden="true"></span>
+    Loading your latest business activity...
+  </div>
+  <div class="dashboard-state error" *ngIf="loadError" role="alert">
+    <span>{{ loadError }}</span>
+    <button type="button" (click)="loadDashboard()" [disabled]="isLoading">Retry</button>
+  </div>
+
+  <!-- Statistics -->
+  <section class="stats-grid" *ngIf="!isLoading">
+
+    <div class="stat-card" *ngFor="let stat of stats">
+      <div class="stat-top">
+        <div class="stat-icon" [ngClass]="stat.color">
+          {{ stat.icon }}
+        </div>
+        <span class="stat-change">{{ stat.change }}</span>
+      </div>
+
+      <p>{{ stat.title }}</p>
+      <h2>{{ stat.value }}</h2>
+      <small>{{ stat.description }}</small>
+    </div>
+
+  </section>
+
+  <!-- Revenue + Project Summary -->
+  <section class="middle-grid" *ngIf="!isLoading">
+
+    <div class="panel revenue-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Project Activity</h3>
+          <p>Projects created over the last 12 months</p>
+        </div>
+        <span class="chart-label">{{ currentDate | date:'yyyy' }}</span>
+      </div>
+
+      <div class="revenue-summary">
+        <h2>{{ projectCounts.total }}</h2>
+        <span>total projects</span>
+      </div>
+
+      <div class="chart">
+        <div class="chart-column" *ngFor="let item of activityStats" [title]="item.count + ' projects'">
+          <div class="bar-area">
+            <div class="bar" [style.height.%]="item.value"></div>
+          </div>
+          <span>{{ item.month }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel project-summary">
+      <div class="panel-header">
+        <div>
+          <h3>Project Summary</h3>
+          <p>Current project status</p>
+        </div>
+      </div>
+
+      <div class="summary-total">
+        <h2>{{ projectCounts.total }}</h2>
+        <span>Total Projects</span>
+      </div>
+
+      <div class="summary-row">
+        <span><i class="dot green-dot"></i> Completed</span>
+        <strong>{{ projectCounts.completed }}</strong>
+      </div>
+
+      <div class="summary-row">
+        <span><i class="dot orange-dot"></i> In Progress</span>
+        <strong>{{ projectCounts.progress }}</strong>
+      </div>
+
+      <div class="summary-row">
+        <span><i class="dot blue-dot"></i> Pending</span>
+        <strong>{{ projectCounts.pending }}</strong>
+      </div>
+
+      <div class="summary-progress">
+        <div class="progress-completed" [style.width.%]="projectCounts.total ? projectCounts.completed / projectCounts.total * 100 : 0"></div>
+        <div class="progress-ongoing" [style.width.%]="projectCounts.total ? projectCounts.progress / projectCounts.total * 100 : 0"></div>
+        <div class="progress-pending" [style.width.%]="projectCounts.total ? projectCounts.pending / projectCounts.total * 100 : 0"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="panel booking-activity-panel" *ngIf="!isLoading">
+    <div class="panel-header">
+      <div>
+        <h3>Monthly Bookings</h3>
+        <p>Website booking requests received over the last 12 months</p>
+      </div>
+      <span class="chart-label">{{ currentDate | date:'yyyy' }}</span>
+    </div>
+    <div class="chart">
+      <div class="chart-column" *ngFor="let item of bookingActivityStats" [title]="item.count + ' bookings'">
+        <div class="bar-area">
+          <div class="bar" [style.height.%]="item.value"></div>
+        </div>
+        <span>{{ item.month }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Projects -->
+  <section class="panel table-panel" *ngIf="!isLoading">
+
+    <div class="panel-header">
+      <div>
+        <h3>Recent Projects</h3>
+        <p>Latest painting projects and their progress</p>
+      </div>
+
+      <a class="view-label" routerLink="/admin/projects">All Projects →</a>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>PROJECT NAME</th>
+            <th>CLIENT</th>
+            <th>LOCATION</th>
+            <th>AMOUNT</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let project of projects">
+            <td class="project-name">{{ project.name }}</td>
+            <td>{{ project.client }}</td>
+            <td>{{ project.service }} · {{ project.location }}</td>
+            <td class="amount">{{ formatCurrency(project.amount) }}</td>
+            <td>
+              <span class="status" [ngClass]="project.statusClass">
+                {{ project.status }}
+              </span>
+            </td>
+          </tr>
+          <tr *ngIf="!projects.length">
+            <td colspan="5" class="empty-state">No projects are available yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <section class="panel table-panel" *ngIf="!isLoading">
+    <div class="panel-header">
+      <div>
+        <h3>Upcoming Painting Jobs</h3>
+        <p>Scheduled projects that have not been completed</p>
+      </div>
+      <a class="view-label" routerLink="/admin/projects">Manage projects →</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>PROJECT</th><th>CLIENT</th><th>SERVICE</th><th>START DATE</th><th>STATUS</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let job of upcomingJobs">
+            <td class="project-name">{{ job.name }}</td>
+            <td>{{ job.client }}</td>
+            <td>{{ job.service }}</td>
+            <td>{{ job.startDate }}</td>
+            <td><span class="status" [ngClass]="job.status.toLowerCase().replace(' ', '-')">{{ job.status }}</span></td>
+          </tr>
+          <tr *ngIf="!upcomingJobs.length">
+            <td colspan="5" class="empty-state">No upcoming painting jobs are scheduled.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Recent Enquiries -->
+  <section class="panel booking-panel" *ngIf="!isLoading&&bookings.length">
+    <div class="panel-header">
+      <div>
+        <h3>Recent Bookings</h3>
+        <p>Customer visit requests from your website</p>
+      </div>
+      <a class="view-label" routerLink="/admin/enquiries">Manage enquiries →</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>CUSTOMER</th><th>PHONE</th><th>SERVICE</th><th>REQUESTED DETAILS</th><th>RECEIVED</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let booking of bookings">
+            <td class="project-name">{{ booking.name }}</td>
+            <td>{{ booking.phone }}</td>
+            <td>{{ booking.service }}</td>
+            <td>{{ booking.requestedDate }}</td>
+            <td>{{ booking.date }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel enquiry-panel" *ngIf="!isLoading">
+
+    <div class="panel-header">
+      <div>
+        <h3>Recent Enquiries</h3>
+        <p>Latest customer enquiries</p>
+      </div>
+
+      <a class="view-label" routerLink="/admin/enquiries">All Enquiries →</a>
+    </div>
+
+    <div class="enquiry-list">
+
+      <div class="enquiry-item" *ngFor="let enquiry of enquiries">
+
+       <div class="client-avatar">
+  {{ enquiry.name?.charAt(0) || 'C' }}
+</div>
+
+        <div class="enquiry-details">
+          <strong>{{ enquiry.name }}</strong>
+          <small>{{ enquiry.service }} · {{ enquiry.date }}</small>
+        </div>
+
+        <span class="status" [ngClass]="enquiry.statusClass">
+          {{ enquiry.status }}
+        </span>
+
+      </div>
+
+      <p class="empty-state" *ngIf="!enquiries.length">No enquiries have been received yet.</p>
+    </div>
+
+  </section>
+
+  <footer class="dashboard-footer">
+    © 2026 SachinCoat Painting Services. All rights reserved.
+  </footer>
+
+</div>

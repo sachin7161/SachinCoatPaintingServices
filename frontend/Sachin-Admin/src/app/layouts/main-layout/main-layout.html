@@ -1,0 +1,48 @@
+
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">SC</div>
+      <div>
+        <h2>SachinCoat</h2>
+        <span>Admin Panel</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        Dashboard
+      </a>
+      <a routerLink="/admin/services" routerLinkActive="active">Services</a>
+      <a routerLink="/admin/projects" routerLinkActive="active">Projects & Gallery</a>
+      <a routerLink="/admin/customers" routerLinkActive="active">Customers</a>
+      <a routerLink="/admin/bookings" routerLinkActive="active">Bookings</a>
+      <a routerLink="/admin/quotations" routerLinkActive="active">Quotations</a>
+      <a routerLink="/admin/contacts" routerLinkActive="active">Contact Enquiries</a>
+      <a routerLink="/admin/settings" routerLinkActive="active">Business Settings</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      Painting Services Management
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h3>Admin Dashboard</h3>
+        <p>Welcome to SachinCoat Admin Panel</p>
+      </div>
+      <div class="topbar-actions">
+        <a routerLink="/">View website ↗</a>
+        <span>{{ fullName }}</span>
+        <button type="button" (click)="logout()">Sign out</button>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

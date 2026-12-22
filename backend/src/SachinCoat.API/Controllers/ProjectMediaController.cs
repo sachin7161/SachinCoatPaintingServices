@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SachinCoat.Application.DTOs;
 using SachinCoat.Application.Interfaces;
 
@@ -19,6 +20,14 @@ public class ProjectMediaController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var result = await _projectMediaService.GetAllAsync();
+        return Ok(result);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("public-gallery")]
+    public async Task<IActionResult> GetPublicGallery()
+    {
+        var result = await _projectMediaService.GetPublicGalleryAsync();
         return Ok(result);
     }
 

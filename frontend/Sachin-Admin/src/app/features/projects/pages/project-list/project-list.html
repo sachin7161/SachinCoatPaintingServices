@@ -1,0 +1,652 @@
+<div class="projects-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <span>Dashboard</span>
+        <i class="separator">/</i>
+        <span class="active">Projects</span>
+      </div>
+
+      <h1>Projects</h1>
+
+      <p class="page-subtitle">
+        Manage your painting projects, clients, and project progress.
+      </p>
+    </div>
+
+    <button class="primary-btn" (click)="openAddDialog()">
+      <span class="plus-icon">+</span>
+      Add Project
+    </button>
+  </div>
+
+  <div class="state-message" *ngIf="isLoading" role="status" aria-live="polite">
+    <span class="loading-indicator" aria-hidden="true"></span>
+    Loading project data...
+  </div>
+  <div class="error-message" *ngIf="loadError" role="alert">
+    <span>{{ loadError }}</span>
+    <button type="button" class="secondary-btn" (click)="loadData()" [disabled]="isLoading">Retry</button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid" *ngIf="!isLoading">
+    <div class="summary-card">
+      <div class="summary-icon total-icon">▦</div>
+
+      <div class="summary-content">
+        <p>Total Projects</p>
+        <h2>{{ totalProjects }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon progress-icon">◷</div>
+
+      <div class="summary-content">
+        <p>In Progress</p>
+        <h2>{{ activeProjects }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon completed-icon">✓</div>
+
+      <div class="summary-content">
+        <p>Completed</p>
+        <h2>{{ completedProjects }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon pending-icon">◌</div>
+
+      <div class="summary-content">
+        <p>Pending</p>
+        <h2>{{ pendingProjects }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Container -->
+  <div class="table-card" *ngIf="!isLoading">
+    <div class="table-header">
+      <div>
+        <h2>All Projects</h2>
+        <p>View and manage all your painting projects.</p>
+      </div>
+
+      <div class="table-actions">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+
+          <input
+            type="text"
+            placeholder="Search projects..."
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchChange()"
+          />
+        </div>
+
+        <select
+          class="filter-select"
+          [(ngModel)]="selectedStatus"
+          (ngModelChange)="onStatusChange()"
+        >
+          <option value="All">All Status</option>
+
+          <option
+            *ngFor="let status of statuses"
+            [value]="status"
+          >
+            {{ status }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+      <table class="projects-table">
+        <thead>
+          <tr>
+            <th>PROJECT</th>
+            <th>CLIENT</th>
+            <th>SERVICE</th>
+            <th>LOCATION</th>
+            <th>PROJECT AMOUNT</th>
+            <th>STATUS</th>
+            <th>START DATE</th>
+            <th class="actions-heading">ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let project of paginatedProjects">
+            <!-- Project -->
+            <td>
+              <div class="project-cell">
+                <img
+                  *ngIf="hasProjectImage(project)"
+                  class="project-avatar project-thumbnail"
+                  [src]="resolveMediaUrl(project.imageUrl || '')"
+                  [alt]="project.projectName + ' project'"
+                  (error)="onProjectImageError(project)"
+                />
+                <div
+                  *ngIf="!hasProjectImage(project)"
+                  class="project-avatar project-avatar-placeholder"
+                  title="No project image available"
+                  aria-label="No project image available"
+                >▦</div>
+
+                <div class="project-info">
+                  <span class="project-name">
+                    {{ project.projectName }}
+                  </span>
+
+                  <span class="project-id">
+                    PRJ-{{ project.projectId.toString().padStart(3, '0') }}
+                  </span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Client -->
+            <td>
+              <div class="client-cell">
+                <span class="client-name">
+                  {{ getClientName(project.clientId) }}
+                </span>
+
+                <span class="client-phone">
+                  {{ getClientPhone(project.clientId) }}
+                </span>
+              </div>
+            </td>
+
+            <!-- Service -->
+            <td>
+              <span class="service-text">
+                {{ getServiceName(project.serviceId) }}
+              </span>
+            </td>
+
+            <!-- Location -->
+            <td>
+              <div class="location-cell">
+                <span class="location-pin">⌖</span>
+                <span>{{ getLocationName(project.locationId) }}</span>
+              </div>
+            </td>
+
+            <!-- Amount -->
+            <td>
+              <div class="amount-cell">
+                <span class="amount-main">
+                  {{ formatCurrency(project.estimatedAmount) }}
+                </span>
+
+                <span class="amount-label">Estimated</span>
+              </div>
+            </td>
+
+            <!-- Status -->
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="getStatusClass(project.status)"
+              >
+                <span class="status-dot"></span>
+                {{ project.status }}
+              </span>
+            </td>
+
+            <!-- Date -->
+            <td>
+              <span class="date-text">
+                {{
+                  project.startDate
+                    ? (project.startDate | date: 'dd MMM yyyy')
+                    : 'Not scheduled'
+                }}
+              </span>
+            </td>
+
+            <!-- Actions -->
+            <td>
+              <div class="action-buttons">
+                <button
+                  class="action-btn view-btn"
+                  title="View Project"
+                  (click)="openViewDialog(project)"
+                >
+                  ◉
+                </button>
+
+                <button
+                  class="action-btn edit-btn"
+                  title="Edit Project"
+                  (click)="openEditDialog(project)"
+                >
+                  ✎
+                </button>
+
+                <button
+                  class="action-btn delete-btn"
+                  title="Delete Project"
+                  (click)="deleteProject(project)"
+                >
+                  ×
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="filteredProjects.length === 0">
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="empty-icon">▦</div>
+
+                <h3>No projects found</h3>
+
+                <p>
+                  Try changing the search or status filter.
+                </p>
+
+                <button
+                  class="primary-btn small-btn"
+                  (click)="openAddDialog()"
+                >
+                  + Add Project
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="filteredProjects.length > 0">
+      <span class="pagination-info">
+        Showing
+        {{ (currentPage - 1) * pageSize + 1 }}
+        -
+        {{
+          Math.min(
+            currentPage * pageSize,
+            filteredProjects.length
+          )
+        }}
+        of {{ filteredProjects.length }} projects
+      </span>
+
+      <div class="pagination-buttons">
+        <button
+          class="page-btn"
+          [disabled]="currentPage === 1"
+          (click)="previousPage()"
+        >
+          Previous
+        </button>
+
+        <button
+          class="page-number active-page"
+        >
+          {{ currentPage }}
+        </button>
+
+        <button
+          class="page-btn"
+          [disabled]="currentPage === totalPages"
+          (click)="nextPage()"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit / View Dialog -->
+<div
+  class="modal-overlay"
+  *ngIf="isDialogOpen"
+  (click)="closeDialog()"
+>
+  <div
+    class="project-modal"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <div>
+        <h2>
+          {{
+            isViewMode
+              ? 'Project Details'
+              : isEditMode
+                ? 'Edit Project'
+                : 'Create New Project'
+          }}
+        </h2>
+
+        <p>
+          {{
+            isViewMode
+              ? 'View project information.'
+              : 'Fill in the details to manage your painting project.'
+          }}
+        </p>
+      </div>
+
+      <button
+        class="close-modal-btn"
+        type="button"
+        (click)="closeDialog()"
+      >
+        ×
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+      <form
+        #projectForm="ngForm"
+        (ngSubmit)="saveProject()"
+      >
+        <!-- Project Name -->
+        <div class="form-group full-width">
+          <label for="projectName">
+            Project Name <span class="required">*</span>
+          </label>
+
+          <input
+            id="projectName"
+            type="text"
+            name="projectName"
+            [(ngModel)]="form.projectName"
+            placeholder="Enter project name"
+            maxlength="200"
+            required
+            [disabled]="isViewMode"
+          />
+        </div>
+
+        <section class="project-cover-section full-width">
+          <div>
+            <h3>Project cover image</h3>
+            <p>JPG, JPEG, PNG or WEBP · maximum 20 MB</p>
+          </div>
+          <div class="project-cover-content">
+            <div class="project-cover-preview">
+              <img
+                *ngIf="coverImagePreviewUrl && !coverPreviewError"
+                [src]="coverImagePreviewUrl"
+                [alt]="form.projectName || 'Selected project cover image'"
+                (error)="onCoverPreviewError()"
+              />
+              <div *ngIf="!coverImagePreviewUrl || coverPreviewError" class="project-cover-placeholder">
+                <span>▦</span>
+                <small>No project image selected</small>
+              </div>
+            </div>
+            <div class="project-cover-controls" *ngIf="!isViewMode">
+              <label for="projectCoverImage">Choose an image</label>
+              <input
+                id="projectCoverImage"
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                [disabled]="isSavingProject"
+                (change)="onCoverImageSelected($event)"
+              />
+              <small *ngIf="coverImageFile">{{ coverImageFile.name }}</small>
+              <button
+                *ngIf="coverImageFile"
+                type="button"
+                class="remove-image"
+                [disabled]="isSavingProject"
+                (click)="clearCoverImageSelection()"
+              >Remove selection</button>
+            </div>
+          </div>
+          <p class="error-message" *ngIf="coverImageError" role="alert">{{ coverImageError }}</p>
+          <p class="error-message" *ngIf="coverImageUploadError" role="alert">{{ coverImageUploadError }}</p>
+        </section>
+
+        <!-- Client -->
+        <div class="form-group">
+          <label for="clientId">
+            Client <span class="required">*</span>
+          </label>
+
+          <select
+            id="clientId"
+            name="clientId"
+            [(ngModel)]="form.clientId"
+            required
+            [disabled]="isViewMode"
+          >
+            <option [ngValue]="0" disabled>
+              Select Client
+            </option>
+
+            <option
+              *ngFor="let client of clients"
+              [ngValue]="client.clientId"
+            >
+              {{ client.fullName }} - {{ client.phone }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Service -->
+        <div class="form-group">
+          <label for="serviceId">
+            Service <span class="required">*</span>
+          </label>
+
+          <select
+            id="serviceId"
+            name="serviceId"
+            [(ngModel)]="form.serviceId"
+            required
+            [disabled]="isViewMode"
+          >
+            <option [ngValue]="0" disabled>
+              Select Service
+            </option>
+
+            <option
+              *ngFor="let service of services"
+              [ngValue]="service.serviceId"
+            >
+              {{ service.serviceName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Location -->
+        <div class="form-group full-width">
+          <label for="locationId">
+            Project Location <span class="required">*</span>
+          </label>
+
+          <select
+            id="locationId"
+            name="locationId"
+            [(ngModel)]="form.locationId"
+            required
+            [disabled]="isViewMode"
+          >
+            <option [ngValue]="0" disabled>
+              Select Location
+            </option>
+
+            <option
+              *ngFor="let location of locations"
+              [ngValue]="location.locationId"
+            >
+              {{ location.addressLine }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Dates -->
+        <div class="form-group">
+          <label for="startDate">Start Date</label>
+
+          <input
+            id="startDate"
+            type="date"
+            name="startDate"
+            [(ngModel)]="form.startDate"
+            [disabled]="isViewMode"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date</label>
+
+          <input
+            id="endDate"
+            type="date"
+            name="endDate"
+            [(ngModel)]="form.endDate"
+            [disabled]="isViewMode"
+          />
+        </div>
+
+        <!-- Estimated Amount -->
+        <div class="form-group">
+          <label for="estimatedAmount">
+            Estimated Amount (₹)
+          </label>
+
+          <input
+            id="estimatedAmount"
+            type="number"
+            name="estimatedAmount"
+            [(ngModel)]="form.estimatedAmount"
+            placeholder="Enter estimated amount"
+            min="0"
+            [disabled]="isViewMode"
+          />
+        </div>
+
+        <!-- Final Amount -->
+        <div class="form-group">
+          <label for="finalAmount">
+            Final Amount (₹)
+          </label>
+
+          <input
+            id="finalAmount"
+            type="number"
+            name="finalAmount"
+            [(ngModel)]="form.finalAmount"
+            placeholder="Enter final amount"
+            min="0"
+            [disabled]="isViewMode"
+          />
+        </div>
+
+        <!-- Status -->
+        <div class="form-group full-width">
+          <label for="status">
+            Project Status <span class="required">*</span>
+          </label>
+
+          <select
+            id="status"
+            name="status"
+            [(ngModel)]="form.status"
+            required
+            [disabled]="isViewMode"
+          >
+            <option
+              *ngFor="let status of statuses"
+              [value]="status"
+            >
+              {{ status }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group full-width">
+          <label for="description">Description</label>
+
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="form.description"
+            rows="4"
+            maxlength="1000"
+            placeholder="Enter project description..."
+            [disabled]="isViewMode"
+          ></textarea>
+        </div>
+
+        <section class="project-media-section" *ngIf="selectedProject && (isEditMode || isViewMode)">
+          <h3>Project images</h3>
+          <p>Images are stored by the backend under its configured MediaFiles storage.</p>
+          <p class="error-message" *ngIf="mediaError">{{ mediaError }}</p>
+          <p class="success-message" *ngIf="mediaNotice">{{ mediaNotice }}</p>
+          <div class="project-media-grid">
+            <figure *ngFor="let media of projectMedia">
+              <img [src]="resolveMediaUrl(media.fileUrl)" [alt]="media.caption || media.mediaType || 'Project image'" />
+              <figcaption>{{ media.mediaType || 'Gallery' }}</figcaption>
+              <label *ngIf="!isViewMode" class="replace-image">Replace image
+                <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="replaceImage(media, $event)" />
+              </label>
+              <button *ngIf="!isViewMode" type="button" class="remove-image" (click)="removeProjectImage(media)">Remove</button>
+            </figure>
+            <p *ngIf="!projectMedia.length && !mediaError">No images are attached to this project yet.</p>
+          </div>
+          <div *ngIf="!isViewMode" class="image-upload">
+            <label>Select project images
+              <input type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple (change)="onImagesSelected($event)" />
+            </label>
+            <div class="pending-images" *ngFor="let image of pendingImages; let index = index">
+              <img [src]="image.previewUrl" alt="Selected image preview" />
+              <span>{{ image.file.name }}</span>
+              <select [(ngModel)]="image.mediaType" [name]="'mediaType' + index">
+                <option value="Gallery">Gallery image</option>
+                <option value="Before">Before</option>
+                <option value="After">After</option>
+              </select>
+              <button type="button" class="remove-image" (click)="removePendingImage(index)">Remove selection</button>
+            </div>
+            <button type="button" class="primary-btn" [disabled]="!pendingImages.length || isUploadingImages" (click)="uploadImages()">
+              {{ isUploadingImages ? 'Uploading...' : 'Upload selected images' }}
+            </button>
+          </div>
+        </section>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="secondary-btn"
+            (click)="closeDialog()"
+          >
+            {{ isViewMode ? 'Close' : 'Cancel' }}
+          </button>
+
+          <button
+            *ngIf="!isViewMode"
+            type="submit"
+            class="primary-btn"
+            [disabled]="projectForm.invalid || isSavingProject || isUploadingCoverImage || !!coverImageError"
+          >
+            {{ isSavingProject ? (isUploadingCoverImage ? 'Uploading image...' : 'Saving...') : (isEditMode ? 'Update Project' : 'Create Project') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
